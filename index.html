@@ -58,9 +58,6 @@ video{display:block;width:100%;max-height:70vh}
 .card h2{color:var(--rose);margin:6px 0 12px}
 .card dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;text-align:left;margin:18px auto 0;max-width:420px}
 .card dt{font-weight:700;color:var(--rose)}
-#dev{position:fixed;left:12px;bottom:12px;z-index:20;display:flex;align-items:center;gap:6px;background:#000d;padding:8px 10px;border-radius:12px;font-size:.8rem;color:var(--cream)}
-#dev[hidden]{display:none}
-#dev button{font:700 .8rem var(--sans);background:var(--mint);color:#06271d;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
 #hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 #hearts i{position:absolute;bottom:-50px;font-style:normal;color:var(--rose);opacity:0;animation:rise linear infinite}
 @keyframes rise{10%{opacity:.4}100%{transform:translateY(-115vh) rotate(25deg);opacity:0}}
@@ -93,6 +90,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
   <h2>Before the party, watch this <span class="hrt">&hearts;</span></h2>
   <div class="frame"><video id="vid" controls playsinline preload="metadata"></video></div>
   <p id="vmsg"></p>
+  <label class="btn" id="vpickl" hidden>Choose the video file<input type="file" id="vpick" accept="video/*,.mov,.mp4" hidden></label>
   <button class="btn" id="go2">Continue to the invitation</button>
 </section>
 
@@ -134,24 +132,17 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
   </div>
 </section>
 <div id="hearts" aria-hidden="true"></div>
-<div id="dev" hidden>
-  <span>Dev</span>
-  <button data-p="countdown">Page 1</button>
-  <button data-p="video">Page 2</button>
-  <button data-p="invite">Page 3</button>
-</div>
 <canvas id="fx"></canvas>
 
 <script>
 /* ===== EDIT THESE ===== */
 const CONFIG = {
-  VIDEO_PATH: "video.mp4",          // put your mp4 path here, e.g. "video.mp4" or "media/our-story.mp4"
+  VIDEO_PATH: "OurHappyMoments.mov", // paste a Windows path, or just a file name if the video sits next to index.html
   TARGET: "2026-12-15T00:00:00+05:30", // 15 Dec 2026, 12:00 AM (midnight) IST
-  DEV_MODE: true,                   // shows a Page 1/2/3 switcher and skips the lock. SET TO false BEFORE SHARING!
-  GUIDE_NAME: "Mushi",            // the animated figure's name
+  GUIDE_NAME: "Mushi",              // the animated figure's name
   TITLE: "2 Years, and Many More Wonderful Ones",
   NOTE: "Two years of laughter, growth and good memories. Come celebrate with us!",
-  DETAILS: [["Date","15th December,2026"],["Time","6;15 PM"],["Venue","GUFAH"],["RSVP","My Bunny"]],
+  DETAILS: [["Date","15th December, 2026"],["Time","6:15 PM"],["Venue","GUFAH"],["RSVP","My Bunny"]],
   LINES: [
     "Hello, hello! I'm {n}, and I have been waiting a long time for you to get here! ♥",
     "Did you enjoy the video? Every moment in it was filled with love.",
@@ -164,50 +155,42 @@ const CONFIG = {
 
 const $ = id => document.getElementById(id);
 const target = new Date(CONFIG.TARGET).getTime();
-let offset = 0, synced = false;            // corrects for a wrong device clock
+let offset = 0, synced = false, syncDone = false;   // offset corrects a wrong device clock
 const now = () => Date.now() + offset;
-let devOn = !!CONFIG.DEV_MODE || location.hash.startsWith("#dev-");
-const open = () => devOn || now() >= target;
-const route = () => {                       // reads the page name from the address (#video or #dev-video)
-  const h = location.hash.slice(1);
-  if(h.startsWith("dev-")) devOn = true;
-  return h.replace(/^dev-/,"") || "countdown";
-};
+const open = () => syncDone && now() >= target;   // stays locked until the time check finishes
+const route = () => { const h = location.hash.slice(1); return pages[h] ? h : "countdown"; };
 async function syncTime(){
   const urls = ["https://worldtimeapi.org/api/timezone/Asia/Kolkata","https://timeapi.io/api/Time/current/zone?timeZone=Asia/Kolkata"];
   for(const u of urls){
     try{
       const t0 = Date.now();
-      const j = await (await fetch(u,{cache:"no-store"})).json();
+      const j = await (await fetch(u,{cache:"no-store",signal:AbortSignal.timeout(4000)})).json();
       const t1 = Date.now();
       const srv = j.unixtime ? j.unixtime*1000 : new Date(j.dateTime.slice(0,23)+"+05:30").getTime();
       if(isNaN(srv)) continue;
       offset = srv + (t1-t0)/2 - t1; synced = true;
-      tick(); show(route()); return;
+      break;
     }catch(e){}
   }
+  syncDone = true; tick(); show(route());     // if offline, falls back to the device clock
 }
 const pages = {countdown:"p1", video:"p2", invite:"p3"};
 
 function show(name){
   if(!open()) name = "countdown";            // gate: nothing opens before the countdown ends
   Object.entries(pages).forEach(([k,id]) => $(id).classList.toggle("on", k===name));
-  const h = (devOn ? "#dev-" : "#") + name;
-  if(location.hash !== h) history.replaceState(null,"",h);
-  $("dev").hidden = !devOn;
+  if(location.hash !== "#"+name) history.replaceState(null,"","#"+name);
   if(name!=="video") $("vid").pause();
   if(name==="invite") startTalk();
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", () => show(route()));
-document.querySelectorAll("#dev button").forEach(b => b.onclick = () => { devOn = true; show(b.dataset.p); });
 
 /* Page 1: countdown */
 function tick(){
-  const left = target - now();
+  const left = Math.max(0, target - now());
   $("ist").textContent = "Current time: " + new Date(now()).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true}) + " IST" + (synced ? "" : " (device clock)");
-  if(devOn && left > 0){ $("go1").hidden = false; $("go1").textContent = "Developer preview: open video page"; }
-  if(left <= 0){
+  if(left <= 0 && syncDone){
     ["d","h","m","s"].forEach(i => $(i).textContent="00");
     $("t1").textContent = "It's time! ♥";
     $("lock").textContent = "The countdown has finished.";
@@ -224,8 +207,16 @@ $("go1").onclick = () => { if(open()) show("video"); };
 
 /* Page 2: video */
 const vid = $("vid");
-vid.src = CONFIG.VIDEO_PATH;
-vid.onerror = () => $("vmsg").textContent = `Couldn't load "${CONFIG.VIDEO_PATH}". Check the path in CONFIG.VIDEO_PATH.`;
+const toSrc = p => /^[a-zA-Z]:[\\/]/.test(p) ? encodeURI("file:///" + p.replace(/\\/g, "/")) : p;
+vid.src = toSrc(CONFIG.VIDEO_PATH);
+vid.onerror = () => {
+  $("vpickl").hidden = false;
+  $("vmsg").textContent = `Couldn't play "${CONFIG.VIDEO_PATH}". Pick the file below. If it still fails, convert it to an H.264 MP4 (a .mov often won't play in browsers).`;
+};
+$("vpick").onchange = e => {                 // works for any file on your computer, no path needed
+  const f = e.target.files[0];
+  if(f){ $("vmsg").textContent = ""; vid.src = URL.createObjectURL(f); vid.load(); }
+};
 $("go2").onclick = () => show("invite");
 
 /* Page 3: animated guide */
