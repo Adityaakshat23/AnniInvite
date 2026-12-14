@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Years Together</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b0f2e;--bg2:#2c1747;--gold:#ffb627;--rose:#ff5d8f;--mint:#7ee8c7;--cream:#fff4e0;
+--serif:"Fraunces",Georgia,serif;--sans:"DM Sans",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(ellipse at 50% 0,var(--bg2),var(--bg) 70%);color:var(--cream);font-family:var(--sans);overflow-x:hidden}
+.page{position:relative;z-index:1;display:none;min-height:100vh;padding:32px 20px;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:24px}
+.page.on{display:flex}
+h1,h2{font-family:var(--serif);font-weight:800;line-height:1.05}
+h1{font-size:clamp(2.2rem,7vw,4.5rem)}
+h2{font-size:clamp(1.8rem,5vw,3rem)}
+p.sub{max-width:46ch;opacity:.85;line-height:1.55}
+.btn{font:700 1rem var(--sans);background:var(--gold);color:#2a1500;border:0;border-radius:999px;padding:14px 28px;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:scale(1.05)}.btn:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.btn[hidden]{display:none}
+
+/* page 1 */
+.clock{display:flex;gap:clamp(8px,2.5vw,22px);flex-wrap:wrap;justify-content:center}
+.cell{background:var(--cream);color:var(--bg);border-radius:20px 20px 20px 4px;padding:18px 10px;min-width:clamp(70px,18vw,130px)}
+.cell:nth-child(even){border-radius:20px 20px 4px 20px;background:var(--gold)}
+.cell b{display:block;font:800 clamp(2rem,8vw,4.2rem)/1 var(--serif);font-variant-numeric:tabular-nums}
+.cell span{font-size:.85rem;font-weight:700}
+.lock{font-size:.95rem;opacity:.75}
+
+/* page 2 */
+.frame{width:min(920px,100%);border:6px solid var(--gold);border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 6px var(--rose),0 30px 80px #0008}
+video{display:block;width:100%;max-height:70vh}
+#vmsg{color:var(--rose);font-weight:700;min-height:1.4em}
+
+/* page 3 */
+#p3{justify-content:flex-start;padding-top:24px}
+.stage{display:flex;align-items:flex-end;justify-content:center;gap:10px;flex-wrap:wrap;width:min(900px,100%)}
+.bubble{position:relative;background:var(--cream);color:var(--bg);border-radius:24px;padding:20px 24px;min-height:110px;flex:1 1 300px;max-width:520px;text-align:left;font-size:1.15rem;line-height:1.5;margin-bottom:60px}
+.bubble::after{content:"";position:absolute;left:-14px;bottom:28px;border:14px solid transparent;border-right-color:var(--cream);border-left:0}
+.bubble .who{display:block;font:800 .85rem var(--sans);color:var(--rose);margin-bottom:6px}
+.bubble .next{position:absolute;right:16px;bottom:-22px}
+.char{width:190px;flex:none}
+.char svg{width:100%;overflow:visible}
+.bob{animation:bob 2s ease-in-out infinite;transform-origin:100px 280px}
+@keyframes bob{50%{transform:translateY(-8px) rotate(1.5deg)}}
+.wave{transform-origin:150px 190px;animation:wave 1s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(26deg)}}
+.eye{transform-origin:center;transform-box:fill-box;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.talk .mouth{animation:talk .22s infinite alternate}
+@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.2)}}
+.mouth{transform-origin:center;transform-box:fill-box}
+.card{display:none;background:var(--cream);color:var(--bg);border-radius:28px;padding:32px 28px;width:min(620px,100%);box-shadow:0 0 0 5px var(--gold),0 0 0 10px var(--rose),0 30px 70px #000a}
+.card.on{display:block;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-3deg);opacity:0}}
+.card h2{color:var(--rose);margin:6px 0 12px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;text-align:left;margin:18px auto 0;max-width:420px}
+.card dt{font-weight:700;color:var(--rose)}
+#dev{position:fixed;left:12px;bottom:12px;z-index:20;display:flex;align-items:center;gap:6px;background:#000d;padding:8px 10px;border-radius:12px;font-size:.8rem;color:var(--cream)}
+#dev[hidden]{display:none}
+#dev button{font:700 .8rem var(--sans);background:var(--mint);color:#06271d;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+#hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#hearts i{position:absolute;bottom:-50px;font-style:normal;color:var(--rose);opacity:0;animation:rise linear infinite}
+@keyframes rise{10%{opacity:.4}100%{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+.hrt{display:inline-block;color:var(--rose);animation:beat 1.3s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.28)}30%{transform:scale(1)}45%{transform:scale(1.2)}}
+.orn{color:var(--rose);letter-spacing:.4em;font-size:1.4rem}
+.sign{margin-top:22px;font:600 1.3rem var(--serif);color:var(--rose)}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: COUNTDOWN -->
+<section class="page on" id="p1">
+  <h1 id="t1">Something special opens soon <span class="hrt">&hearts;</span></h1>
+  <div class="clock" role="timer" aria-live="off">
+    <div class="cell"><b id="d">--</b><span>days</span></div>
+    <div class="cell"><b id="h">--</b><span>hours</span></div>
+    <div class="cell"><b id="m">--</b><span>minutes</span></div>
+    <div class="cell"><b id="s">--</b><span>seconds</span></div>
+  </div>
+  <p class="lock" id="lock">Unlocks on 15 December 2026, 12:00 AM IST. Nothing else opens until then.</p>
+  <p class="lock" id="ist"></p>
+  <button class="btn" id="go1" hidden>Open the surprise</button>
+</section>
+
+<!-- PAGE 2: VIDEO -->
+<section class="page" id="p2">
+  <h2>Before the party, watch this <span class="hrt">&hearts;</span></h2>
+  <div class="frame"><video id="vid" controls playsinline preload="metadata"></video></div>
+  <p id="vmsg"></p>
+  <button class="btn" id="go2">Continue to the invitation</button>
+</section>
+
+<!-- PAGE 3: INVITATION -->
+<section class="page" id="p3">
+  <div class="stage" id="stage">
+    <div class="char" id="char" aria-hidden="true">
+      <svg viewBox="0 0 200 300">
+        <ellipse cx="100" cy="292" rx="55" ry="8" fill="#0005"/>
+        <g class="bob">
+          <rect x="62" y="170" width="76" height="100" rx="30" fill="#ff5d8f"/>
+          <rect x="72" y="258" width="22" height="30" rx="10" fill="#2c1747"/>
+          <rect x="106" y="258" width="22" height="30" rx="10" fill="#2c1747"/>
+          <rect x="40" y="185" width="22" height="70" rx="11" fill="#ff5d8f" transform="rotate(12 50 190)"/>
+          <g class="wave"><rect x="138" y="140" width="22" height="70" rx="11" fill="#ff5d8f"/><circle cx="149" cy="138" r="13" fill="#ffd9b0"/></g>
+          <circle cx="100" cy="115" r="52" fill="#ffd9b0"/>
+          <path d="M48 108q4-52 52-52t52 52q-30-26-52-26t-52 26z" fill="#2c1747"/>
+          <polygon points="100,2 74,60 126,60" fill="#ffb627"/>
+          <path d="M100 13C85 3 92-9 100-2 108-9 115 3 100 13Z" fill="#ff5d8f"/>
+          <ellipse class="eye" cx="80" cy="112" rx="6" ry="8" fill="#1b0f2e"/>
+          <ellipse class="eye" cx="120" cy="112" rx="6" ry="8" fill="#1b0f2e"/>
+          <circle cx="68" cy="130" r="8" fill="#ff5d8f" opacity=".45"/><circle cx="132" cy="130" r="8" fill="#ff5d8f" opacity=".45"/>
+          <ellipse class="mouth" cx="100" cy="136" rx="11" ry="7" fill="#7a1f3d"/>
+        </g>
+      </svg>
+    </div>
+    <div class="bubble" id="bubble" aria-live="polite">
+      <span class="who" id="who"></span><span id="line"></span>
+      <button class="btn next" id="next">Next</button>
+    </div>
+  </div>
+  <div class="card" id="card">
+    <div class="orn">&hearts; &hearts; &hearts;</div>
+    <p>You are invited to celebrate</p>
+    <h2 id="cTitle"></h2>
+    <p class="sub" id="cNote" style="margin:0 auto"></p>
+    <dl id="cDetails"></dl>
+    <p class="sign">With all our love &hearts;</p>
+  </div>
+</section>
+<div id="hearts" aria-hidden="true"></div>
+<div id="dev" hidden>
+  <span>Dev</span>
+  <button data-p="countdown">Page 1</button>
+  <button data-p="video">Page 2</button>
+  <button data-p="invite">Page 3</button>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+/* ===== EDIT THESE ===== */
+const CONFIG = {
+  VIDEO_PATH: "video.mp4",          // put your mp4 path here, e.g. "video.mp4" or "media/our-story.mp4"
+  TARGET: "2026-12-15T00:00:00+05:30", // 15 Dec 2026, 12:00 AM (midnight) IST
+  DEV_MODE: true,                   // shows a Page 1/2/3 switcher and skips the lock. SET TO false BEFORE SHARING!
+  GUIDE_NAME: "Mushi",            // the animated figure's name
+  TITLE: "2 Years, and Many More Wonderful Ones",
+  NOTE: "Two years of laughter, growth and good memories. Come celebrate with us!",
+  DETAILS: [["Date","15th December,2026"],["Time","6;15 PM"],["Venue","GUFAH"],["RSVP","My Bunny"]],
+  LINES: [
+    "Hello, hello! I'm {n}, and I have been waiting a long time for you to get here! ♥",
+    "Did you enjoy the video? Every moment in it was filled with love.",
+    "Two whole years! That is 24 months of teamwork, laughter and lovely memories.",
+    "And this is only the start. Here's to many more better, brighter, happier years! ♥",
+    "So, will you join the celebration? Here is your official invitation! ♥"
+  ]
+};
+/* ======================= */
+
+const $ = id => document.getElementById(id);
+const target = new Date(CONFIG.TARGET).getTime();
+let offset = 0, synced = false;            // corrects for a wrong device clock
+const now = () => Date.now() + offset;
+let devOn = !!CONFIG.DEV_MODE || location.hash.startsWith("#dev-");
+const open = () => devOn || now() >= target;
+const route = () => {                       // reads the page name from the address (#video or #dev-video)
+  const h = location.hash.slice(1);
+  if(h.startsWith("dev-")) devOn = true;
+  return h.replace(/^dev-/,"") || "countdown";
+};
+async function syncTime(){
+  const urls = ["https://worldtimeapi.org/api/timezone/Asia/Kolkata","https://timeapi.io/api/Time/current/zone?timeZone=Asia/Kolkata"];
+  for(const u of urls){
+    try{
+      const t0 = Date.now();
+      const j = await (await fetch(u,{cache:"no-store"})).json();
+      const t1 = Date.now();
+      const srv = j.unixtime ? j.unixtime*1000 : new Date(j.dateTime.slice(0,23)+"+05:30").getTime();
+      if(isNaN(srv)) continue;
+      offset = srv + (t1-t0)/2 - t1; synced = true;
+      tick(); show(route()); return;
+    }catch(e){}
+  }
+}
+const pages = {countdown:"p1", video:"p2", invite:"p3"};
+
+function show(name){
+  if(!open()) name = "countdown";            // gate: nothing opens before the countdown ends
+  Object.entries(pages).forEach(([k,id]) => $(id).classList.toggle("on", k===name));
+  const h = (devOn ? "#dev-" : "#") + name;
+  if(location.hash !== h) history.replaceState(null,"",h);
+  $("dev").hidden = !devOn;
+  if(name!=="video") $("vid").pause();
+  if(name==="invite") startTalk();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", () => show(route()));
+document.querySelectorAll("#dev button").forEach(b => b.onclick = () => { devOn = true; show(b.dataset.p); });
+
+/* Page 1: countdown */
+function tick(){
+  const left = target - now();
+  $("ist").textContent = "Current time: " + new Date(now()).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true}) + " IST" + (synced ? "" : " (device clock)");
+  if(devOn && left > 0){ $("go1").hidden = false; $("go1").textContent = "Developer preview: open video page"; }
+  if(left <= 0){
+    ["d","h","m","s"].forEach(i => $(i).textContent="00");
+    $("t1").textContent = "It's time! ♥";
+    $("lock").textContent = "The countdown has finished.";
+    $("go1").hidden = false; return;
+  }
+  const p = n => String(n).padStart(2,"0");
+  $("d").textContent = p(Math.floor(left/864e5));
+  $("h").textContent = p(Math.floor(left/36e5)%24);
+  $("m").textContent = p(Math.floor(left/6e4)%60);
+  $("s").textContent = p(Math.floor(left/1e3)%60);
+}
+tick(); setInterval(tick, 1000); syncTime();
+$("go1").onclick = () => { if(open()) show("video"); };
+
+/* Page 2: video */
+const vid = $("vid");
+vid.src = CONFIG.VIDEO_PATH;
+vid.onerror = () => $("vmsg").textContent = `Couldn't load "${CONFIG.VIDEO_PATH}". Check the path in CONFIG.VIDEO_PATH.`;
+$("go2").onclick = () => show("invite");
+
+/* Page 3: animated guide */
+let idx = 0, typing = null, started = false;
+function say(text){
+  clearInterval(typing);
+  $("who").textContent = CONFIG.GUIDE_NAME;
+  const el = $("line"); el.textContent = ""; $("char").classList.add("talk");
+  let i = 0;
+  typing = setInterval(() => {
+    el.textContent = text.slice(0, ++i);
+    if(i >= text.length){ clearInterval(typing); $("char").classList.remove("talk"); }
+  }, 32);
+}
+function startTalk(){
+  if(started) return; started = true;
+  $("next").textContent = "Next";
+  say(CONFIG.LINES[0].replace("{n}", CONFIG.GUIDE_NAME));
+}
+$("next").onclick = () => {
+  const full = CONFIG.LINES[idx].replace("{n}", CONFIG.GUIDE_NAME);
+  if($("line").textContent.length < full.length){          // first click finishes the line
+    clearInterval(typing); $("line").textContent = full; $("char").classList.remove("talk"); return;
+  }
+  idx++;
+  if(idx < CONFIG.LINES.length){ say(CONFIG.LINES[idx].replace("{n}", CONFIG.GUIDE_NAME)); if(idx===CONFIG.LINES.length-1) $("next").textContent="Show invitation"; }
+  else { $("next").hidden = true; reveal(); }
+};
+function reveal(){
+  $("cTitle").textContent = CONFIG.TITLE;
+  $("cNote").textContent = CONFIG.NOTE;
+  $("cDetails").innerHTML = CONFIG.DETAILS.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  $("card").classList.add("on");
+  $("card").scrollIntoView({behavior:"smooth",block:"center"});
+  balloons();
+}
+
+/* Falling heart balloons + drifting background hearts */
+function balloons(){
+  const c = $("fx"), x = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#ff5d8f","#ff3b6b","#ffb3c7","#ffb627","#e8325f"];
+  const bs = Array.from({length:36},(_,i) => ({x:Math.random()*c.width,y:-90-i*45-Math.random()*60,s:20+Math.random()*20,vy:1.1+Math.random()*1.2,ph:Math.random()*6,col:cols[Math.random()*cols.length|0]}));
+  let t = 0;
+  (function loop(){
+    t++; x.clearRect(0,0,c.width,c.height);
+    bs.forEach(b => {
+      b.y += b.vy; const sway = Math.sin(t*.03+b.ph);
+      x.save(); x.translate(b.x+sway*18,b.y); x.rotate(sway*.12);
+      x.strokeStyle = "rgba(255,244,224,.6)"; x.lineWidth = 1.2;
+      x.beginPath(); x.moveTo(0,b.s*.9); x.quadraticCurveTo(8,b.s*1.8,-4,b.s*2.6); x.stroke();
+      x.fillStyle = b.col; x.beginPath(); x.moveTo(0,b.s*.9);
+      x.bezierCurveTo(-b.s*1.4,-b.s*.1,-b.s*.7,-b.s,0,-b.s*.4);
+      x.bezierCurveTo(b.s*.7,-b.s,b.s*1.4,-b.s*.1,0,b.s*.9); x.fill();
+      x.beginPath(); x.moveTo(0,b.s*.9); x.lineTo(-3,b.s*1.05); x.lineTo(3,b.s*1.05); x.fill();
+      x.fillStyle = "rgba(255,255,255,.55)"; x.beginPath(); x.ellipse(-b.s*.42,-b.s*.3,b.s*.14,b.s*.22,-.6,0,7); x.fill();
+      x.restore();
+    });
+    if(bs.some(b => b.y < c.height+b.s*3)) requestAnimationFrame(loop); else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+(function(){
+  const w = $("hearts"), g = ["♥","♥","💕","💗","❤️"];
+  for(let i=0;i<18;i++){
+    const e = document.createElement("i"); e.textContent = g[i%g.length];
+    e.style.cssText = `left:${Math.random()*100}%;font-size:${14+Math.random()*26}px;animation-duration:${9+Math.random()*10}s;animation-delay:${-Math.random()*14}s`;
+    w.appendChild(e);
+  }
+})();
+
+show(route());
+</script>
+</body>
+</html>
